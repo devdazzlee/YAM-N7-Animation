@@ -2,9 +2,6 @@ import { useState } from "react";
 import { Reveal, VideoBackground } from "@/components/animations";
 import { VIDEOS } from "@/lib/videos";
 
-/* ------------------------------------------------------------------ */
-/*  Data                                                               */
-/* ------------------------------------------------------------------ */
 const MARQUEE_WORDS = [
   "Bergamot",
   "Oud",
@@ -19,42 +16,38 @@ const MARQUEE_WORDS = [
 ];
 
 const JOURNAL = [
-  { title: "The Art of Layering", tag: "Rituels", hue: 78, video: VIDEOS.spritz },
-  { title: "Harvesting Rose de Mai", tag: "Atelier", hue: 20, video: VIDEOS.flowers },
-  { title: "Notes of the Nocturne", tag: "Collections", hue: 300, video: VIDEOS.luxury },
-  { title: "A Study in Amber", tag: "Matières", hue: 50, video: VIDEOS.crystal },
-  { title: "Inside the Flaconnage", tag: "Savoir-Faire", hue: 140, video: VIDEOS.hero },
-  { title: "Scent & Memory", tag: "Confidences", hue: 95, video: VIDEOS.flowersAlt },
+  { title: "The Art of Layering", tag: "Rituals", video: VIDEOS.spritz },
+  { title: "Harvesting Rose de Mai", tag: "Atelier", video: VIDEOS.flowers },
+  { title: "Notes of the Nocturne", tag: "Collections", video: VIDEOS.luxury },
+  { title: "A Study in Amber", tag: "Materials", video: VIDEOS.crystal },
+  { title: "Inside the Bottling", tag: "Craft", video: VIDEOS.hero },
+  { title: "Scent & Memory", tag: "Stories", video: VIDEOS.flowersAlt },
 ];
 
 const SOCIALS = ["Instagram", "Pinterest", "TikTok", "Journal"];
 
 const FOOTER_COLS = [
-  { head: "La Maison", links: ["Notre Histoire", "L'Atelier", "Savoir-Faire", "Durabilité"] },
-  { head: "Boutique", links: ["Nouveautés", "Best-Sellers", "Coffrets", "Cartes Cadeaux"] },
-  { head: "Service", links: ["Contact", "Livraison", "Retours", "FAQ"] },
+  { head: "The House", links: ["Our Story", "The Atelier", "Craft", "Sustainability"] },
+  { head: "Shop", links: ["New Arrivals", "Best Sellers", "Gift Sets", "Gift Cards"] },
+  { head: "Support", links: ["Contact", "Shipping", "Returns", "FAQ"] },
 ];
 
-/* ------------------------------------------------------------------ */
-/*  Sections                                                           */
-/* ------------------------------------------------------------------ */
+const JOURNAL_OVERLAY =
+  "linear-gradient(to top, oklch(0.205 0 0 / 0.85), transparent 55%), radial-gradient(ellipse at 50% 20%, oklch(0.86 0.19 166 / 0.2), transparent 70%)";
+
 export function FooterSections() {
   const [email, setEmail] = useState("");
   const [sent, setSent] = useState(false);
 
   return (
     <>
-      {/* ============================ MARQUEE RIBBON ============================ */}
-      <div
-        className="relative overflow-hidden border-y py-6"
-        style={{ borderColor: "oklch(0.85 0.14 78 / 0.18)" }}
-      >
+      <div className="section-clear relative overflow-hidden border-y py-6" style={{ borderColor: "oklch(0.86 0.19 166 / 0.18)" }}>
         <div className="flex w-max animate-marquee whitespace-nowrap">
           {[...MARQUEE_WORDS, ...MARQUEE_WORDS].map((w, i) => (
             <span
               key={i}
-              className="mx-8 text-3xl italic transition-opacity duration-500 hover:opacity-100 md:text-5xl"
-              style={{ fontFamily: "var(--font-display)", color: "oklch(0.85 0.14 78 / 0.55)" }}
+              className="mx-8 font-display text-3xl italic transition-opacity duration-500 hover:opacity-100 md:text-5xl"
+              style={{ color: "oklch(0.86 0.19 166 / 0.55)" }}
             >
               {w}
               <span className="mx-8 animate-shimmer" style={{ color: "var(--gold)" }}>
@@ -65,17 +58,16 @@ export function FooterSections() {
         </div>
       </div>
 
-      {/* ============================ LE JOURNAL / SOCIAL ============================ */}
-      <section id="journal" className="relative px-8 py-28 md:px-24">
+      <section id="journal" className="section-clear relative px-8 py-28 md:px-24">
         <Reveal className="mx-auto max-w-3xl text-center" variant="scale">
-          <p className="mb-5 text-[11px] uppercase tracking-[0.45em]" style={{ color: "var(--gold-soft)" }}>
-            Suivez la Maison
+          <p className="mb-5 font-body text-[11px] uppercase tracking-[0.45em]" style={{ color: "var(--gold-soft)" }}>
+            Follow the House
           </p>
-          <h2 className="text-5xl italic leading-[1] md:text-7xl" style={{ fontFamily: "var(--font-display)" }}>
-            <span className="text-gradient-gold">Le Journal</span>
+          <h2 className="font-display text-5xl italic leading-[1] md:text-7xl">
+            <span className="text-gradient-gold">The Journal</span>
           </h2>
-          <p className="mt-5 text-sm font-light" style={{ color: "var(--gold-soft)" }}>
-            @yam.n7 — stories, rituals and behind the flacon.
+          <p className="mt-5 font-body text-sm font-light" style={{ color: "var(--gold-soft)" }}>
+            @yam.n7 — stories, rituals and behind the bottle.
           </p>
         </Reveal>
 
@@ -85,7 +77,7 @@ export function FooterSections() {
               <a
                 href="#journal"
                 className="group relative flex aspect-square flex-col justify-end overflow-hidden rounded-2xl p-6 transition-all duration-500 hover:-translate-y-2"
-                style={{ boxShadow: "var(--shadow-luxe)", border: "1px solid oklch(0.85 0.14 78 / 0.2)" }}
+                style={{ boxShadow: "var(--shadow-luxe)", border: "1px solid oklch(0.86 0.19 166 / 0.2)" }}
               >
                 <video
                   src={j.video}
@@ -93,30 +85,20 @@ export function FooterSections() {
                   loop
                   playsInline
                   autoPlay
-                  className="absolute inset-0 h-full w-full object-cover transition-transform duration-[1400ms] group-hover:scale-125"
+                  className="absolute inset-0 h-full w-full object-cover opacity-45 transition-transform duration-[1400ms] group-hover:scale-125"
                 />
-                <div
-                  className="absolute inset-0 transition-opacity duration-500 group-hover:opacity-80"
-                  style={{
-                    background: `linear-gradient(to top, oklch(0.1 0.02 40 / 0.85), transparent 55%), radial-gradient(ellipse at 50% 20%, oklch(0.7 0.16 ${j.hue} / 0.2), transparent 70%)`,
-                  }}
-                />
-                <div
-                  className="absolute inset-0 opacity-0 transition-opacity duration-500 group-hover:opacity-100"
-                  style={{ background: "oklch(0.1 0.02 40 / 0.55)" }}
-                />
+                <div className="absolute inset-0 transition-opacity duration-500 group-hover:opacity-80" style={{ background: JOURNAL_OVERLAY }} />
+                <div className="absolute inset-0 opacity-0 transition-opacity duration-500 group-hover:opacity-100" style={{ background: "oklch(0.205 0 0 / 0.55)" }} />
                 <div className="relative translate-y-3 transition-transform duration-500 group-hover:translate-y-0">
-                  <span className="text-[9px] uppercase tracking-[0.35em]" style={{ color: "var(--gold-soft)" }}>
+                  <span className="font-body text-[9px] uppercase tracking-[0.35em]" style={{ color: "var(--gold-soft)" }}>
                     {j.tag}
                   </span>
-                  <h3 className="mt-1 text-xl italic leading-tight" style={{ fontFamily: "var(--font-display)" }}>
-                    {j.title}
-                  </h3>
+                  <h3 className="mt-1 font-display text-xl italic leading-tight">{j.title}</h3>
                   <span
-                    className="mt-3 inline-block text-[10px] uppercase tracking-[0.3em] opacity-0 transition-opacity duration-500 group-hover:opacity-100"
+                    className="mt-3 inline-block font-body text-[10px] uppercase tracking-[0.3em] opacity-0 transition-opacity duration-500 group-hover:opacity-100"
                     style={{ color: "var(--gold)" }}
                   >
-                    Lire →
+                    Read →
                   </span>
                 </div>
               </a>
@@ -125,19 +107,18 @@ export function FooterSections() {
         </div>
       </section>
 
-      {/* ============================ NEWSLETTER ============================ */}
-      <section id="newsletter" className="relative overflow-hidden px-8 py-28 md:px-24">
-        <VideoBackground src={VIDEOS.spa} overlay={0.82} />
+      <section id="newsletter" className="section-clear relative overflow-hidden px-8 py-28 md:px-24">
+        <VideoBackground src={VIDEOS.spa} overlay={0.72} />
         <Reveal className="glass-luxe relative z-10 mx-auto max-w-3xl overflow-hidden rounded-[2rem] px-8 py-16 text-center md:px-16" variant="scale">
           <div className="absolute -left-16 -top-16 h-48 w-48 animate-float-slow rounded-full" style={{ background: "var(--gradient-mist)" }} />
-          <div className="absolute -bottom-12 -right-12 h-40 w-40 animate-spin-slow rounded-full opacity-30" style={{ border: "1px solid oklch(0.85 0.14 78 / 0.2)" }} />
-          <p className="mb-5 text-[11px] uppercase tracking-[0.5em] animate-shimmer" style={{ color: "var(--gold-soft)" }}>
-            Le Cercle YAM-N7
+          <div className="absolute -bottom-12 -right-12 h-40 w-40 animate-spin-slow rounded-full opacity-30" style={{ border: "1px solid oklch(0.86 0.19 166 / 0.2)" }} />
+          <p className="mb-5 font-body text-[11px] uppercase tracking-[0.5em] animate-shimmer" style={{ color: "var(--gold-soft)" }}>
+            The YAM-N7 Circle
           </p>
-          <h2 className="text-4xl italic leading-[1.05] md:text-6xl" style={{ fontFamily: "var(--font-display)" }}>
-            <span className="text-gradient-gold">Rejoignez le Cercle</span>
+          <h2 className="font-display text-4xl italic leading-[1.05] md:text-6xl">
+            <span className="text-gradient-gold">Join the Circle</span>
           </h2>
-          <p className="mx-auto mt-5 max-w-md text-sm font-light leading-relaxed" style={{ color: "var(--gold-soft)" }}>
+          <p className="mx-auto mt-5 max-w-md font-body text-sm font-light leading-relaxed" style={{ color: "var(--gold-soft)" }}>
             Private previews, atelier stories and an invitation to your first fragrance ritual.
           </p>
 
@@ -153,50 +134,43 @@ export function FooterSections() {
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              placeholder="Votre adresse e-mail"
-              className="flex-1 rounded-full bg-transparent px-6 py-4 text-sm outline-none transition-all duration-500 focus:animate-glow-pulse"
+              placeholder="Your email address"
+              className="flex-1 rounded-full bg-transparent px-6 py-4 font-body text-sm outline-none transition-all duration-500 focus:animate-glow-pulse"
               style={{
-                border: "1px solid oklch(0.85 0.14 78 / 0.3)",
+                border: "1px solid oklch(0.86 0.19 166 / 0.3)",
                 color: "var(--foreground)",
               }}
             />
             <button
               type="submit"
-              className="rounded-full px-9 py-4 text-[11px] uppercase tracking-[0.4em] transition-all duration-500 hover:scale-105 hover:animate-glow-pulse"
+              className="rounded-full px-9 py-4 font-body text-[11px] uppercase tracking-[0.4em] transition-all duration-500 hover:scale-105 hover:animate-glow-pulse"
               style={{
                 background: "var(--gradient-gold)",
-                color: "oklch(0.15 0.03 40)",
+                color: "oklch(0.205 0 0)",
                 boxShadow: "var(--shadow-glow)",
               }}
             >
-              {sent ? "Merci ✦" : "S'abonner"}
+              {sent ? "Thank You ✦" : "Subscribe"}
             </button>
           </form>
-          <p
-            className="mt-4 text-[10px] uppercase tracking-[0.3em] transition-opacity duration-500"
-            style={{ color: "var(--gold-soft)", opacity: sent ? 1 : 0.5 }}
-          >
+          <p className="mt-4 font-body text-[10px] uppercase tracking-[0.3em] transition-opacity duration-500" style={{ color: "var(--gold-soft)", opacity: sent ? 1 : 0.5 }}>
             {sent ? "Welcome to the circle." : "No spam — only beauty."}
           </p>
         </Reveal>
       </section>
 
-      {/* ============================ FOOTER ============================ */}
-      <footer className="relative px-8 pb-14 pt-20 md:px-24">
+      <footer className="section-clear relative px-8 pb-14 pt-20 md:px-24">
         <Reveal className="mx-auto max-w-6xl" variant="scale">
-          <div
-            className="mb-16 h-px animate-line-draw"
-            style={{ background: "linear-gradient(to right, transparent, oklch(0.85 0.14 78 / 0.6), transparent)" }}
-          />
+          <div className="mb-16 h-px animate-line-draw" style={{ background: "linear-gradient(to right, transparent, oklch(0.86 0.19 166 / 0.6), transparent)" }} />
         </Reveal>
 
         <div className="mx-auto grid max-w-6xl gap-12 md:grid-cols-[1.4fr_repeat(3,1fr)]">
           <Reveal variant="left">
-            <div className="text-3xl tracking-[0.3em] animate-text-glow" style={{ fontFamily: "var(--font-display)", color: "var(--gold)" }}>
+            <div className="font-display text-3xl tracking-[0.3em] animate-text-glow" style={{ color: "var(--gold)" }}>
               YAM-N7
             </div>
-            <p className="mt-5 max-w-xs text-sm font-light leading-relaxed" style={{ color: "var(--gold-soft)" }}>
-              Haute parfumerie composed in Paris. Not a fragrance to wear — a world to enter.
+            <p className="mt-5 max-w-xs font-body text-sm font-light leading-relaxed" style={{ color: "var(--gold-soft)" }}>
+              Haute perfumery composed in Paris. Not a fragrance to wear — a world to enter.
             </p>
             <div className="mt-7 flex gap-3">
               {SOCIALS.map((s, i) => (
@@ -204,8 +178,8 @@ export function FooterSections() {
                   key={s}
                   href="#journal"
                   title={s}
-                  className="flex h-11 w-11 items-center justify-center rounded-full text-[10px] uppercase tracking-[0.15em] transition-all duration-500 hover:-translate-y-1 hover:animate-glow-pulse"
-                  style={{ border: "1px solid oklch(0.85 0.14 78 / 0.3)", color: "var(--gold-soft)", animationDelay: `${i * 120}ms` }}
+                  className="flex h-11 w-11 items-center justify-center rounded-full font-body text-[10px] uppercase tracking-[0.15em] transition-all duration-500 hover:-translate-y-1 hover:animate-glow-pulse"
+                  style={{ border: "1px solid oklch(0.86 0.19 166 / 0.3)", color: "var(--gold-soft)", animationDelay: `${i * 120}ms` }}
                 >
                   {s[0]}
                 </a>
@@ -215,22 +189,15 @@ export function FooterSections() {
 
           {FOOTER_COLS.map((col, ci) => (
             <Reveal key={col.head} delay={(ci + 1) * 100} variant="up">
-              <h4 className="text-[11px] uppercase tracking-[0.35em]" style={{ color: "var(--gold)" }}>
+              <h4 className="font-body text-[11px] uppercase tracking-[0.35em]" style={{ color: "var(--gold)" }}>
                 {col.head}
               </h4>
               <ul className="mt-6 flex flex-col gap-3">
                 {col.links.map((l) => (
                   <li key={l}>
-                    <a
-                      href="#"
-                      className="group relative inline-block text-sm font-light transition-colors duration-300"
-                      style={{ color: "var(--gold-soft)" }}
-                    >
+                    <a href="#" className="group relative inline-block font-body text-sm font-light transition-colors duration-300" style={{ color: "var(--gold-soft)" }}>
                       {l}
-                      <span
-                        className="absolute -bottom-1 left-0 h-px w-0 transition-all duration-500 group-hover:w-full"
-                        style={{ background: "var(--gold)" }}
-                      />
+                      <span className="absolute -bottom-1 left-0 h-px w-0 transition-all duration-500 group-hover:w-full" style={{ background: "var(--gold)" }} />
                     </a>
                   </li>
                 ))}
@@ -241,19 +208,19 @@ export function FooterSections() {
 
         <Reveal className="mx-auto mt-16 max-w-6xl" delay={200} variant="fade">
           <div
-            className="flex flex-col items-center justify-between gap-4 border-t pt-8 text-[10px] uppercase tracking-[0.3em] md:flex-row"
-            style={{ borderColor: "oklch(0.85 0.14 78 / 0.18)", color: "var(--gold-soft)" }}
+            className="flex flex-col items-center justify-between gap-4 border-t pt-8 font-body text-[10px] uppercase tracking-[0.3em] md:flex-row"
+            style={{ borderColor: "oklch(0.86 0.19 166 / 0.18)", color: "var(--gold-soft)" }}
           >
-            <span>© MMXXVI YAM-N7 · Paris</span>
+            <span>© 2026 YAM-N7 · Paris</span>
             <div className="flex gap-6">
               <a href="#" className="transition-opacity hover:opacity-70">
-                Confidentialité
+                Privacy
               </a>
               <a href="#" className="transition-opacity hover:opacity-70">
-                Mentions Légales
+                Legal Notice
               </a>
               <a href="#" className="transition-opacity hover:opacity-70">
-                CGV
+                Terms of Sale
               </a>
             </div>
           </div>

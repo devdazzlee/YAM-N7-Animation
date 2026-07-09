@@ -167,9 +167,9 @@ export function VideoFrame({
 
   const overlays: Record<string, string> = {
     default:
-      "linear-gradient(to top, oklch(0.08 0.02 40 / 0.75), oklch(0.08 0.02 40 / 0.15) 55%, transparent), radial-gradient(ellipse at 50% 30%, oklch(0.85 0.14 78 / 0.12), transparent 70%)",
-    gold: "linear-gradient(135deg, oklch(0.85 0.14 78 / 0.15), transparent 50%), linear-gradient(to top, oklch(0.06 0.02 40 / 0.8), transparent 60%)",
-    dark: "linear-gradient(to top, oklch(0.05 0.02 40 / 0.9), oklch(0.08 0.02 40 / 0.4) 50%, transparent)",
+      "linear-gradient(to top, oklch(0.205 0 0 / 0.75), oklch(0.205 0 0 / 0.15) 55%, transparent), radial-gradient(ellipse at 50% 30%, oklch(0.86 0.19 166 / 0.12), transparent 70%)",
+    gold: "linear-gradient(135deg, oklch(0.86 0.19 166 / 0.15), transparent 50%), linear-gradient(to top, oklch(0.17 0 0 / 0.8), transparent 60%)",
+    dark: "linear-gradient(to top, oklch(0.15 0 0 / 0.9), oklch(0.205 0 0 / 0.4) 50%, transparent)",
     none: "transparent",
   };
 
@@ -180,8 +180,8 @@ export function VideoFrame({
       className={`group relative overflow-hidden ${className}`}
       style={{
         borderRadius: radius,
-        border: "1px solid oklch(0.85 0.14 78 / 0.3)",
-        boxShadow: "var(--shadow-luxe), 0 0 80px oklch(0.85 0.14 78 / 0.08)",
+        border: "1px solid oklch(0.86 0.19 166 / 0.3)",
+        boxShadow: "var(--shadow-luxe), 0 0 80px oklch(0.86 0.19 166 / 0.08)",
       }}
     >
       <video
@@ -210,7 +210,7 @@ export function VideoFrame({
         className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-700 group-hover:opacity-100"
         style={{
           borderRadius: radius,
-          boxShadow: "inset 0 0 0 1px oklch(0.85 0.14 78 / 0.5), 0 0 40px oklch(0.85 0.14 78 / 0.25)",
+          boxShadow: "inset 0 0 0 1px oklch(0.86 0.19 166 / 0.5), 0 0 40px oklch(0.86 0.19 166 / 0.25)",
         }}
       />
     </div>
@@ -249,18 +249,18 @@ export function VideoBackground({
         loop
         playsInline
         autoPlay
-        className="h-full w-full object-cover animate-ken-burns-slow scale-110"
+        className="h-full w-full object-cover opacity-35 animate-ken-burns-slow scale-110"
       />
       <div
         className="absolute inset-0"
         style={{
-          background: `linear-gradient(oklch(0.08 0.02 40 / ${overlay}), oklch(0.08 0.02 40 / ${overlay * 0.85}))`,
+          background: `linear-gradient(oklch(0.205 0 0 / ${overlay * 0.65}), oklch(0.205 0 0 / ${overlay * 0.5}))`,
         }}
       />
       <div
         className="absolute inset-0"
         style={{
-          background: "radial-gradient(ellipse at 50% 40%, transparent 20%, oklch(0.06 0.02 40 / 0.75) 100%)",
+          background: "radial-gradient(ellipse at 50% 40%, oklch(0.86 0.19 166 / 0.08) 0%, transparent 55%, oklch(0.17 0 0 / 0.3) 100%)",
         }}
       />
     </div>

@@ -2,19 +2,32 @@ import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { Environment, Float, Sparkles, MeshTransmissionMaterial } from "@react-three/drei";
 import { Suspense, useMemo, useRef } from "react";
 import * as THREE from "three";
+import { PALETTE, SCENE_CHAPTERS } from "@/lib/palette";
 
 interface SceneProps {
   scrollProgress: React.MutableRefObject<number>;
 }
 
-// Palette per fragrance chapter
-const CHAPTERS = [
-  { fog: "#f4e4c1", light: "#fff6d9", accent: "#f6c76b" }, // citrus dawn
-  { fog: "#f5c8d4", light: "#ffe0ec", accent: "#e88ea8" }, // rose field
-  { fog: "#d9a066", light: "#ffcf88", accent: "#c76a2a" }, // amber desert
-  { fog: "#3a2a1f", light: "#8a6b3a", accent: "#c9a15c" }, // woody forest
-  { fog: "#1a0f0a", light: "#c9a15c", accent: "#f0d78c" }, // hero mist
-];
+function createBrandTexture() {
+  const canvas = document.createElement("canvas");
+  canvas.width = 1024;
+  canvas.height = 256;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return null;
+
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  ctx.fillStyle = PALETTE.tiffany;
+  ctx.font = "700 156px Georgia, 'Times New Roman', serif";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillText("YAM-N7", canvas.width / 2, canvas.height / 2);
+
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  texture.premultiplyAlpha = true;
+  texture.needsUpdate = true;
+  return texture;
+}
 
 function lerpColor(a: string, b: string, t: number) {
   const ca = new THREE.Color(a);
@@ -24,24 +37,58 @@ function lerpColor(a: string, b: string, t: number) {
 
 function ChapterEnv({ scrollProgress }: SceneProps) {
   const { scene } = useThree();
-  const fog = useRef(new THREE.FogExp2("#f4e4c1", 0.08));
+  const fog = useRef(new THREE.FogExp2(PALETTE.dark, 0.08));
+
   useMemo(() => {
     scene.fog = fog.current;
-    scene.background = new THREE.Color("#f4e4c1");
+    scene.background = new THREE.Color(PALETTE.dark);
   }, [scene]);
 
   useFrame(() => {
-    const p = scrollProgress.current * (CHAPTERS.length - 1);
+    const p = scrollProgress.current * (SCENE_CHAPTERS.length - 1);
     const i = Math.floor(p);
     const t = p - i;
-    const a = CHAPTERS[Math.min(i, CHAPTERS.length - 1)];
-    const b = CHAPTERS[Math.min(i + 1, CHAPTERS.length - 1)];
+    const a = SCENE_CHAPTERS[Math.min(i, SCENE_CHAPTERS.length - 1)];
+    const b = SCENE_CHAPTERS[Math.min(i + 1, SCENE_CHAPTERS.length - 1)];
     const fogCol = lerpColor(a.fog, b.fog, t);
     fog.current.color.copy(fogCol);
-    fog.current.density = 0.05 + scrollProgress.current * 0.06;
+    fog.current.density = 0.055 + scrollProgress.current * 0.045;
     (scene.background as THREE.Color).copy(fogCol);
   });
+
   return null;
+}
+
+function DynamicLights({ scrollProgress }: SceneProps) {
+  const dirRef = useRef<THREE.DirectionalLight>(null!);
+  const pointA = useRef<THREE.PointLight>(null!);
+  const pointB = useRef<THREE.PointLight>(null!);
+  const ambientRef = useRef<THREE.AmbientLight>(null!);
+
+  useFrame(() => {
+    const p = scrollProgress.current * (SCENE_CHAPTERS.length - 1);
+    const i = Math.floor(p);
+    const t = p - i;
+    const a = SCENE_CHAPTERS[Math.min(i, SCENE_CHAPTERS.length - 1)];
+    const b = SCENE_CHAPTERS[Math.min(i + 1, SCENE_CHAPTERS.length - 1)];
+    const lightCol = lerpColor(a.light, b.light, t);
+    const accentCol = lerpColor(a.accent, b.accent, t);
+
+    dirRef.current.color.copy(lightCol);
+    pointA.current.color.copy(accentCol);
+    pointB.current.color.copy(lightCol);
+    ambientRef.current.color.set(PALETTE.darkMid);
+    ambientRef.current.intensity = 0.35 + scrollProgress.current * 0.15;
+  });
+
+  return (
+    <>
+      <ambientLight ref={ambientRef} intensity={0.4} />
+      <directionalLight ref={dirRef} position={[5, 8, 5]} intensity={1.2} color={PALETTE.tiffany} castShadow />
+      <pointLight ref={pointA} position={[-5, 3, -3]} intensity={0.9} color={PALETTE.tiffanySoft} />
+      <pointLight ref={pointB} position={[0, -2, 2]} intensity={0.7} color={PALETTE.tiffany} />
+    </>
+  );
 }
 
 function Petals({ count = 220 }) {
@@ -78,19 +125,67 @@ function Petals({ count = 220 }) {
     <instancedMesh ref={mesh} args={[undefined, undefined, count]}>
       <planeGeometry args={[0.4, 0.6]} />
       <meshStandardMaterial
-        color="#ffd1dc"
+        color={PALETTE.tiffanySoft}
         side={THREE.DoubleSide}
         transparent
-        opacity={0.85}
-        emissive="#f4a4b8"
-        emissiveIntensity={0.15}
+        opacity={0.7}
+        emissive={PALETTE.tiffany}
+        emissiveIntensity={0.2}
       />
     </instancedMesh>
   );
 }
 
+function BottleBrandLabel({
+  texture,
+  position,
+  rotation = [0, 0, 0] as [number, number, number],
+}: {
+  texture: THREE.Texture;
+  position: [number, number, number];
+  rotation?: [number, number, number];
+}) {
+  const meshRef = useRef<THREE.Mesh>(null!);
+  const { camera } = useThree();
+  const normal = useMemo(() => new THREE.Vector3(), []);
+  const toCamera = useMemo(() => new THREE.Vector3(), []);
+  const worldPos = useMemo(() => new THREE.Vector3(), []);
+  const worldQuat = useMemo(() => new THREE.Quaternion(), []);
+
+  useFrame(() => {
+    const mesh = meshRef.current;
+    if (!mesh) return;
+    mesh.getWorldPosition(worldPos);
+    mesh.getWorldQuaternion(worldQuat);
+    normal.set(0, 0, 1).applyQuaternion(worldQuat);
+    toCamera.subVectors(camera.position, worldPos).normalize();
+    mesh.visible = normal.dot(toCamera) > 0.45;
+  });
+
+  return (
+    <mesh ref={meshRef} position={position} rotation={rotation} renderOrder={10}>
+      <planeGeometry args={[1.18, 0.34]} />
+      <meshBasicMaterial
+        map={texture}
+        transparent
+        opacity={1}
+        alphaTest={0.55}
+        depthTest
+        depthWrite
+        toneMapped={false}
+        side={THREE.FrontSide}
+        polygonOffset
+        polygonOffsetFactor={-2}
+      />
+    </mesh>
+  );
+}
+
 function PerfumeBottle({ scrollProgress }: SceneProps) {
   const group = useRef<THREE.Group>(null!);
+  const haloMat = useRef<THREE.MeshBasicMaterial>(null!);
+  const brandTexture = useMemo(() => createBrandTexture(), []);
+
   useFrame((state) => {
     const t = state.clock.elapsedTime;
     const p = scrollProgress.current;
@@ -98,46 +193,53 @@ function PerfumeBottle({ scrollProgress }: SceneProps) {
     group.current.rotation.y = t * 0.15;
     const scale = 0.8 + p * 0.6;
     group.current.scale.setScalar(scale);
+
+    if (haloMat.current) {
+      haloMat.current.opacity = 0.08 + Math.sin(t * 1.2) * 0.03 + p * 0.05;
+    }
   });
 
   return (
     <group ref={group} position={[0, -1, 0]}>
-      {/* body */}
-      <mesh position={[0, 0, 0]}>
+      <mesh position={[0, 0, 0]} renderOrder={0}>
         <boxGeometry args={[1.4, 2, 0.7]} />
         <MeshTransmissionMaterial
-          thickness={0.8}
-          roughness={0.05}
-          transmission={1}
-          ior={1.5}
-          chromaticAberration={0.15}
-          backside
-          color="#fff2c9"
-          attenuationColor="#f6c76b"
-          attenuationDistance={1.2}
+          thickness={0.6}
+          roughness={0.08}
+          transmission={0.88}
+          ior={1.45}
+          chromaticAberration={0}
+          backside={false}
+          color="#d4fff0"
+          attenuationColor={PALETTE.tiffany}
+          attenuationDistance={1.4}
         />
       </mesh>
-      {/* neck */}
       <mesh position={[0, 1.2, 0]}>
         <cylinderGeometry args={[0.22, 0.28, 0.35, 32]} />
-        <meshStandardMaterial color="#e8c477" metalness={0.9} roughness={0.15} />
+        <meshStandardMaterial color={PALETTE.tiffanyDim} metalness={0.95} roughness={0.12} emissive={PALETTE.tiffany} emissiveIntensity={0.15} />
       </mesh>
-      {/* cap */}
       <mesh position={[0, 1.65, 0]}>
         <cylinderGeometry args={[0.42, 0.4, 0.55, 32]} />
-        <meshStandardMaterial color="#d4a24a" metalness={1} roughness={0.1} emissive="#c9a15c" emissiveIntensity={0.3} />
+        <meshStandardMaterial color={PALETTE.tiffany} metalness={1} roughness={0.08} emissive={PALETTE.tiffanySoft} emissiveIntensity={0.35} />
       </mesh>
-      {/* golden halo */}
-      <mesh position={[0, 0, -0.6]}>
+      <mesh position={[0, 0, -1.2]} renderOrder={0}>
         <ringGeometry args={[1.6, 2.4, 64]} />
-        <meshBasicMaterial color="#f0d78c" transparent opacity={0.25} side={THREE.DoubleSide} />
+        <meshBasicMaterial ref={haloMat} color={PALETTE.tiffany} transparent opacity={0.12} side={THREE.DoubleSide} />
       </mesh>
+      {brandTexture && (
+        <>
+          <BottleBrandLabel texture={brandTexture} position={[0, 0.05, 0.38]} />
+          <BottleBrandLabel texture={brandTexture} position={[0, 0.05, -0.38]} rotation={[0, Math.PI, 0]} />
+        </>
+      )}
     </group>
   );
 }
 
 function Butterflies({ count = 8 }) {
   const refs = useRef<THREE.Group[]>([]);
+
   useFrame((state) => {
     const t = state.clock.elapsedTime;
     refs.current.forEach((g, i) => {
@@ -150,13 +252,21 @@ function Butterflies({ count = 8 }) {
       g.rotation.z = Math.sin(t * 4 + off) * 0.4;
     });
   });
+
   return (
     <>
       {Array.from({ length: count }).map((_, i) => (
         <group key={i} ref={(el) => (refs.current[i] = el!)}>
           <mesh>
             <planeGeometry args={[0.5, 0.35]} />
-            <meshStandardMaterial color="#f4a4b8" side={THREE.DoubleSide} transparent opacity={0.9} emissive="#f0d78c" emissiveIntensity={0.2} />
+            <meshStandardMaterial
+              color={PALETTE.tiffanySoft}
+              side={THREE.DoubleSide}
+              transparent
+              opacity={0.85}
+              emissive={PALETTE.tiffany}
+              emissiveIntensity={0.25}
+            />
           </mesh>
         </group>
       ))}
@@ -178,30 +288,23 @@ function CameraRig({ scrollProgress }: SceneProps) {
 
 export function FragranceScene({ scrollProgress }: SceneProps) {
   return (
-    <Canvas
-      camera={{ position: [0, 1, 8], fov: 55 }}
-      dpr={[1, 2]}
-      gl={{ antialias: true, alpha: false }}
-    >
+    <Canvas camera={{ position: [0, 1, 8], fov: 55 }} dpr={[1, 2]} gl={{ antialias: true, alpha: false }}>
+      <ChapterEnv scrollProgress={scrollProgress} />
+      <CameraRig scrollProgress={scrollProgress} />
+      <DynamicLights scrollProgress={scrollProgress} />
+
+      <Float speed={1} rotationIntensity={0.3} floatIntensity={0.6}>
+        <PerfumeBottle scrollProgress={scrollProgress} />
+      </Float>
+
+      <Petals />
+      <Butterflies />
+
+      <Sparkles count={160} scale={[24, 14, 12]} size={3} speed={0.4} color={PALETTE.tiffany} opacity={0.85} />
+      <Sparkles count={90} scale={[16, 8, 8]} size={1.5} speed={0.2} color={PALETTE.tiffanySoft} opacity={0.7} />
+
       <Suspense fallback={null}>
-        <ChapterEnv scrollProgress={scrollProgress} />
-        <CameraRig scrollProgress={scrollProgress} />
-        <ambientLight intensity={0.4} />
-        <directionalLight position={[5, 8, 5]} intensity={1.4} color="#fff2c9" castShadow />
-        <pointLight position={[-5, 3, -3]} intensity={0.8} color="#f4a4b8" />
-        <pointLight position={[0, -2, 2]} intensity={0.6} color="#c9a15c" />
-
-        <Float speed={1} rotationIntensity={0.3} floatIntensity={0.6}>
-          <PerfumeBottle scrollProgress={scrollProgress} />
-        </Float>
-
-        <Petals />
-        <Butterflies />
-
-        <Sparkles count={140} scale={[24, 14, 12]} size={3} speed={0.4} color="#f0d78c" opacity={0.8} />
-        <Sparkles count={80} scale={[16, 8, 8]} size={1.5} speed={0.2} color="#ffe0ec" />
-
-        <Environment preset="sunset" />
+        <Environment preset="night" />
       </Suspense>
     </Canvas>
   );
